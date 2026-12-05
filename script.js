@@ -302,18 +302,27 @@ function criarBlocoSalvo(reg) {
     reg.designacoes.forEach(d => {
         const li = document.createElement("li");
 
-        li.append(`${d.numero ? d.numero + " - " : ""}${d.parte || "Sem tipo"}: `);
+        li.append(`${d.numero ? d.numero + " - " : ""}${d.parte || "Sem tipo"}:`);
 
+        const linhaNome = document.createElement("div");
+        linhaNome.className = "bloco-pessoa";
+        linhaNome.append("• ")
         const nome = document.createElement("strong");
         nome.textContent = d.nome;
-        li.appendChild(nome);
+        linhaNome.appendChild(nome);
+        li.appendChild(linhaNome);
 
         if (d.ajudante) {
-            li.append(" (ajudante: ");
+            const linhaAjudante = document.createElement("div");
+            linhaAjudante.className = "bloco-pessoa";
+            const rotulo = document.createElement("span");
+            rotulo.className = "rotulo-ajudante";
+            rotulo.textContent = "Ajudante: ";
+            linhaAjudante.appendChild(rotulo);
             const ajudante = document.createElement("strong");
             ajudante.textContent = d.ajudante;
-            li.appendChild(ajudante);
-            li.append(")");
+            linhaAjudante.appendChild(ajudante);
+            li.appendChild(linhaAjudante);
         }
 
         ul.appendChild(li);
