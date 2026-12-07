@@ -711,6 +711,26 @@ document.addEventListener("DOMContentLoaded", () => {
             ?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
+    document.getElementById("excluirTudo").addEventListener("click", async (e) => {
+        e.preventDefault();
+
+        if (blocosSalvos.length === 0) {
+            alert("Não há designações salvas para excluir.");
+            return;
+        }
+
+        const qtd = blocosSalvos.length;
+        const ok = await confirmarAcao(
+            `Tem certeza que deseja excluir ${qtd === 1 ? "a designação salva" : `todas as ${qtd} designações salvas`}? Essa ação não pode ser desfeita.`
+        );
+        if (!ok) return;
+
+        blocosSalvos = [];
+        editandoId = null;   // se estava editando um bloco salvo, o próximo "Salvar" cria um novo
+        persistirSalvos();
+        renderizarBlocosSalvos();   // esconde o #salvosWrapper sozinho, pois remove a classe "tem-blocos"
+    });
+
     document.getElementById("refazer").addEventListener("click", async (e) => {
         e.preventDefault();
 

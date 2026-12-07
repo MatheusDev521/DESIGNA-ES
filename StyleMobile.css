@@ -37,6 +37,20 @@ p {
     text-align: center;
 }
 
+.cabecalho {
+    margin-top: -12px;
+    /* anula o padding de 12px do body no mobile */
+    padding: 37px 12px 28px;
+    /* topo: 25px + 12px da margem negativa */
+}
+
+.descricao p {
+    margin: 0;
+    /* anula o margin: 0 359px do desktop */
+    padding: 14px 16px;
+    font-size: 1rem;
+}
+
 .semana-wrapper {
     padding: 16px 12px;
 }
@@ -153,28 +167,66 @@ p {
     text-align: center;
 }
 
+/* IMPRIMIR TUDO e EXCLUIR TUDO: mesmo tamanho, dividindo a linha igualmente */
 #imprimir {
-    font-size: 0.9rem;
-    padding: 10px 14px;
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 4px;
+    font-size: 0.85rem;
+    gap: 10px;
     justify-content: center;
     align-items: center;
-    gap: 12px;
-    min-width: 0;
     white-space: normal;
-    line-height: 1.2;
+    line-height: 1.15;
+    text-align: center;
+}
+
+#excluirTudo {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 4px;
+    font-size: 0.85rem;
+    gap: 0px;
+    justify-content: center;
+    align-items: center;
+    white-space: normal;
+    line-height: 1.15;
     text-align: center;
 }
 
 #imprimir svg,
+#excluirTudo svg {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
 #refazer svg {
     width: 26px;
     height: 26px;
     flex-shrink: 0;
 }
 
-#salvosWrapper {
-    padding: 16px 12px;
+/* tira o recuo lateral só no bloco das designações salvas */
+#salvosWrapper .imprimir-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 0;
+    width: 100%;
+}
+
+#salvosWrapper #imprimir,
+#salvosWrapper #excluirTudo {
+    display: flex;
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 12px;
+    justify-content: center;
+    align-items: center;
 }
 
 #salvar {
