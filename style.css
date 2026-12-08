@@ -40,7 +40,8 @@ p {
     background: none;
     box-shadow: none;
     text-align: center;
-    margin: 0 359px;
+    margin: 0 auto;
+    max-width: 48vw;
     font-weight: 700;
     padding: 18px;
     border: solid 1px #f0d97a;
@@ -64,7 +65,7 @@ p {
     background: white;
     border-radius: 18px;
     box-shadow: 0 8px 30px rgba(206, 147, 0, 0.18);
-    padding: 30px 30px 35px;
+    padding: clamp(20px, 2.2vw, 40px);
     margin: 30px 0;
     border: 2px solid #f0d97a;
 }
@@ -188,13 +189,38 @@ p {
 
 /* ==========================
    ZONA DE CARDS FILHOS
+   3 cards por linha, sempre centralizados no topo.
+   Para mudar a quantidade por linha, altere só --colunas.
 ========================== */
 
 .designacoes-zona {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-    padding-right: 0;
+    --gap: clamp(14px, 1.5vw, 28px);
+    --colunas: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: var(--gap);
+}
+
+.designacoes-zona>* {
+    flex: 0 0 calc((100% - (var(--colunas) - 1) * var(--gap)) / var(--colunas));
+    min-width: 0;
+}
+
+/* Telas acima de 1080p (mais largas que 1920px): 4 cards por linha */
+@media (min-width: 1921px) {
+    .designacoes-zona {
+        --colunas: 4;
+    }
+}
+
+/* Mobile: 1 card por linha (o restante continua no StyleMobile.css) */
+@media (max-width: 768px) {
+    .designacoes-zona {
+        --colunas: 1;
+    }
 }
 
 /* ==========================
@@ -206,7 +232,7 @@ p {
     position: relative;
     display: flex;
     align-items: flex-start;
-    padding-right: 60px;
+    padding-right: clamp(44px, 3.5vw, 60px);
     width: 100%;
 }
 
@@ -224,12 +250,12 @@ p {
     position: absolute;
     right: 0;
     top: 30%;
-    width: 56px;
+    width: clamp(42px, 3.3vw, 56px);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 1.2rem;
+    gap: clamp(0.8rem, 1vw, 1.2rem);
 
     opacity: 0;
     transform: translateX(-10px);
@@ -243,7 +269,13 @@ p {
     border: 1px solid #f0d97a;
     border-left: none;
     border-radius: 0 12px 12px 0;
-    padding: 12px 6px;
+    padding: 10px 4px;
+}
+
+#butoes svg,
+.butoes-clone svg {
+    width: clamp(34px, 2.8vw, 50px);
+    height: clamp(34px, 2.8vw, 50px);
 }
 
 #container:hover #butoes,
@@ -310,25 +342,28 @@ img {
 
 /* ==========================
    CARD DA DESIGNAÇÃO
+   container-type: o card vira referência de tamanho
+   para os itens dentro dele (unidade cqi)
 ========================== */
 
 .designacao {
     width: 100%;
     min-width: 0;
     background: #fffbee;
-    padding: 25px;
+    padding: clamp(14px, 1.4vw, 26px);
     border-radius: 12px;
     box-shadow: 0 3px 10px rgba(206, 147, 0, 0.1);
     border: 1px solid #f0d97a;
     position: relative;
     z-index: 1;
+    container-type: inline-size;
 }
 
 .designacao h3 {
     text-align: center;
     color: #ce9300;
     margin-bottom: 16px;
-    font-size: 1.1rem;
+    font-size: clamp(1.05rem, 5cqi, 1.4rem);
 }
 
 /* ==========================
@@ -336,21 +371,20 @@ img {
 ========================== */
 
 .campo {
-    padding: 15px 18px;
-    margin: 20px -10px;
+    padding: clamp(10px, 4cqi, 18px);
+    margin: 16px -8px;
     background: white;
     border-radius: 10px;
     border: 1px solid #f0d97a;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    /* era 12px */
 }
 
 .campo label {
     color: #ce9300;
     font-weight: bold;
-    font-size: 0.9rem;
+    font-size: clamp(0.9rem, 4cqi, 1.15rem);
 }
 
 .campo label+input+label {
@@ -362,10 +396,10 @@ img {
 input[type="text"],
 select {
     width: 100%;
-    padding: 14px;
+    padding: clamp(8px, 3.5cqi, 14px);
     border: 1px solid #f0d97a;
     border-radius: 8px;
-    font-size: 1rem;
+    font-size: clamp(0.95rem, 4.8cqi, 1.2rem);
     transition: .3s;
     margin: 0;
 }
@@ -393,10 +427,8 @@ label {
     display: flex;
     align-items: stretch;
     margin-top: 4px;
-    /* era 8px */
     margin-bottom: 4px;
-    /* era 20px */
-    gap: 10px;
+    gap: 8px;
 }
 
 .NumeroParte,
@@ -416,7 +448,7 @@ label {
     background: white;
     color: #ce9300;
 
-    font-size: 18px;
+    font-size: clamp(18px, 6cqi, 22px);
     font-weight: bold;
     text-align: center;
 
@@ -442,6 +474,7 @@ label {
     box-shadow: 0 0 0 3px rgba(206, 147, 0, 0.2);
 }
 
+/* Fonte do select: o maior tamanho em que "Explicando suas crenças" ainda cabe */
 .parte-container select {
     flex: 1;
     min-width: 0;
@@ -449,7 +482,28 @@ label {
     height: 52px;
     margin: 0;
 
-    padding: 0 12px;
+    padding: 0 8px;
+    font-size: clamp(0.9rem, calc((100cqi - 110px) / 12.5), 1.25rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Card estreito: número em cima, select com a largura toda */
+@container (max-width: 300px) {
+    .parte-container {
+        flex-direction: column;
+    }
+
+    .parte-container .NumeroParte {
+        align-self: flex-start;
+        height: 44px;
+    }
+
+    .parte-container select {
+        height: 46px;
+        font-size: clamp(0.85rem, calc((100cqi - 44px) / 12.5), 1.15rem);
+    }
 }
 
 /* ==========================
@@ -1012,7 +1066,7 @@ label {
     font-size: 0.85em;
 }
 
-/* Botão SALVAR (ainda não tinha estilo) */
+/* Botão SALVAR */
 #salvar {
     border: none;
     padding: 12px 26px;
