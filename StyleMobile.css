@@ -1,6 +1,23 @@
 /* ==========================
-   RESPONSIVIDADE
+   RESPONSIVIDADE (mobile)
+   Escala única de tamanhos: para ajustar tudo de uma vez,
+   mude só as variáveis abaixo.
 ========================== */
+:root {
+    --m-altura-controle: 48px;
+    /* altura de todos os inputs, selects e número da parte */
+    --m-fonte-controle: 1rem;
+    /* 16px: abaixo disso o iPhone dá zoom ao tocar no campo */
+    --m-fonte-label: 1.05rem;
+    /* rótulos dentro dos cards */
+    --m-fonte-titulo-secao: 1.25rem;
+    /* títulos "Data" e "Local" do cabeçalho */
+    --m-fonte-botao: 0.9rem;
+    /* SALVAR, REFAZER, IMPRIMIR, EXCLUIR TUDO */
+    --m-icone-botao: 26px;
+    /* ícones desses botões */
+}
+
 body {
     padding: 12px;
 }
@@ -44,9 +61,11 @@ p {
     /* topo: 25px + 12px da margem negativa */
 }
 
+/* Anula o max-width: 48vw do desktop, que deixava a caixa estreita no celular */
 .descricao p {
-    margin: 0;
-    /* anula o margin: 0 359px do desktop */
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
     padding: 14px 16px;
     font-size: 1rem;
 }
@@ -62,9 +81,15 @@ p {
     margin-bottom: 16px;
 }
 
+/* ==========================
+   CABEÇALHO: DATA E LOCAL
+========================== */
+
+/* Só os títulos ficam grandes; as opções dos checkboxes não */
 #data label,
-#LocaldaParte label {
-    font-size: clamp(1.4rem, 5vw, 2rem);
+.titulo-local,
+#labelLocaldaParte {
+    font-size: var(--m-fonte-titulo-secao);
 }
 
 #data label {
@@ -75,52 +100,99 @@ p {
     margin-bottom: 14px;
 }
 
+.opcao-local label {
+    font-size: var(--m-fonte-controle);
+}
+
 #data,
 #LocaldaParte {
     width: 100%;
     padding: 20px 18px;
 }
 
+/* Mesma altura e fonte dos outros campos (o iOS ignora a altura sem o appearance: none) */
+#data input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: var(--m-altura-controle);
+    padding: 0 12px;
+    font-size: var(--m-fonte-controle);
+    background: white;
+    color: #333;
+}
+
+/* ==========================
+   INFORMATIVO PRÉVIO
+   A altura só vale quando visível; antes ela ocupava espaço mesmo oculto
+========================== */
+
 #InformativoPrevio {
     font-size: 1.1rem;
-    max-height: 200px;
-    white-space: normal;
-    word-break: break-word;
+    margin: 0 10px 16px;
 }
+
+#InformativoPrevio.visivel {
+    max-height: 200px;
+}
+
+/* ==========================
+   CARDS DE DESIGNAÇÃO
+========================== */
 
 .designacao {
     padding: 16px;
 }
 
+.designacao h3 {
+    font-size: 1.25rem;
+}
+
+.campo label {
+    font-size: var(--m-fonte-label);
+}
+
+/* Todos os campos com a mesma altura e fonte, sem depender da largura do card */
+.campo input,
+.campo select,
+input[type="text"],
+select {
+    height: var(--m-altura-controle);
+    padding: 0 12px;
+    font-size: var(--m-fonte-controle);
+}
+
+/* Sempre lado a lado no celular (anula a @container do desktop, que empilhava) */
 .parte-container {
     display: flex;
+    flex-direction: row;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 8px;
 }
 
+/* Vale para o primeiro card (#NumeroParte) E para os clonados (.NumeroParte) */
+.parte-container .NumeroParte,
 #NumeroParte {
-    width: 54px;
-    min-width: 54px;
-    max-width: 54px;
-    height: 52px;
+    align-self: stretch;
+    width: 52px;
+    min-width: 52px;
+    max-width: 52px;
+    height: var(--m-altura-controle);
     margin: 0;
     padding: 0;
     text-align: center;
-    font-size: 18px;
+    font-size: 1.2rem;
 }
 
+/* Seta um pouco mais para a direita para sobrar espaço ao texto */
 .parte-container select {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
-    height: 52px;
+    height: var(--m-altura-controle);
     margin: 0;
-    padding: 0 12px;
-    font-size: clamp(1.1rem, 4vw, 1.1rem);
-}
-
-.designacoes-zona {
-    grid-template-columns: 1fr;
+    padding: 0 34px 0 10px;
+    background-position: right 10px center;
+    font-size: var(--m-fonte-controle);
 }
 
 /* Botões do primeiro card e clones — visíveis e em linha */
@@ -145,67 +217,49 @@ p {
     width: 100%;
     height: auto;
     justify-content: center;
-    gap: 2rem;
-    padding: 12px 0;
+    gap: clamp(2.5rem, 14vw, 4rem);
+    padding: 14px 0;
 }
+
+/* Ícones de Adicionar, Excluir e Compartilhar maiores no celular */
+#butoes svg,
+.butoes-clone svg {
+    width: clamp(44px, 13vw, 56px);
+    height: clamp(44px, 13vw, 56px);
+}
+
+/* ==========================
+   BOTÕES DE AÇÃO — todos no mesmo tamanho
+========================== */
 
 .imprimir-wrapper {
     gap: 10px;
     padding: 0 12px;
 }
 
-#refazer {
-    font-size: 0.8rem;
-    padding: 10px 14px;
-    flex: 1;
+#salvar,
+#refazer,
+#imprimir,
+#excluirTudo {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: var(--m-altura-controle);
+    padding: 10px 12px;
+    font-size: var(--m-fonte-botao);
+    gap: 8px;
     justify-content: center;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
     white-space: normal;
     line-height: 1.2;
     text-align: center;
 }
 
-/* IMPRIMIR TUDO e EXCLUIR TUDO: mesmo tamanho, dividindo a linha igualmente */
-#imprimir {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 0;
-    padding: 12px 4px;
-    font-size: 0.85rem;
-    gap: 10px;
-    justify-content: center;
-    align-items: center;
-    white-space: normal;
-    line-height: 1.15;
-    text-align: center;
-}
-
-#excluirTudo {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 0;
-    padding: 12px 4px;
-    font-size: 0.85rem;
-    gap: 0px;
-    justify-content: center;
-    align-items: center;
-    white-space: normal;
-    line-height: 1.15;
-    text-align: center;
-}
-
+#salvar svg,
+#refazer svg,
 #imprimir svg,
 #excluirTudo svg {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-}
-
-#refazer svg {
-    width: 26px;
-    height: 26px;
+    width: var(--m-icone-botao);
+    height: var(--m-icone-botao);
     flex-shrink: 0;
 }
 
@@ -223,31 +277,14 @@ p {
     display: flex;
     margin: 0;
     width: 100%;
-    min-width: 0;
-    padding: 12px 12px;
-    justify-content: center;
-    align-items: center;
 }
 
-#salvar {
-    font-size: 0.8rem;
-    padding: 10px 14px;
-    flex: 1;
-    justify-content: center;
-    gap: 8px;
-    min-width: 0;
-    white-space: normal;
-    line-height: 1.2;
-    text-align: center;
-}
+/* ==========================
+   BLOCOS SALVOS
+   No celular não existe hover: o botão fica abaixo do card,
+   oculto até o card ser expandido
+========================== */
 
-#salvar svg {
-    width: 26px;
-    height: 26px;
-}
-
-/* No celular não existe hover: o botão fica sempre visível, abaixo do card */
-/* No celular, o botão fica abaixo do card e oculto inicialmente */
 .bloco-salvo-wrap {
     padding-right: 0;
 }
@@ -268,7 +305,6 @@ p {
     padding: 4px 16px;
 }
 
-/* Exibe o botão quando o card estiver expandido */
 .bloco-salvo-wrap:has(.bloco-salvo[open]) .bloco-salvo-acoes {
     display: flex;
 }
