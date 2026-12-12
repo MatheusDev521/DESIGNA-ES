@@ -419,6 +419,7 @@ label {
     margin-bottom: 5px;
 }
 
+
 /* ==========================
    TIPO DA PARTE
 ========================== */
@@ -940,6 +941,25 @@ label {
 .confirm-confirmar:hover {
     opacity: .9;
     transform: translateY(-1px);
+}
+
+/* ==========================
+   CAIXA DE ERRO
+========================== */
+.confirm-overlay.erro .confirm-box {
+    border-color: #e55a2b;
+    background: #ffe5e0;
+}
+
+.confirm-overlay.erro .confirm-box::before {
+    content: "⚠️";
+    display: block;
+    font-size: 2.4rem;
+    margin-bottom: 10px;
+}
+
+.confirm-overlay.erro .confirm-box strong {
+    color: #e55a2b;
 }
 
 /* ==========================

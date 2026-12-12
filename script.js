@@ -118,7 +118,7 @@ function confirmarAcao(mensagem) {
 
         if (!overlay) { resolve(true); return; }
 
-        texto.textContent = mensagem;
+        texto.innerHTML = mensagem;
         overlay.classList.add("ativo");
 
         function limpar(resultado) {
@@ -134,6 +134,54 @@ function confirmarAcao(mensagem) {
         btnConfirmar.addEventListener("click", onConfirmar);
         btnCancelar.addEventListener("click", onCancelar);
     });
+}
+
+// ============================================================
+// CAIXA DE ERRO (reaproveita a caixa de confirmação)
+// ============================================================
+function mostrarErro(mensagem) {
+    return new Promise((resolve) => {
+        const overlay = document.getElementById("confirmOverlay");
+        const texto = document.getElementById("confirmMensagem");
+        const btnOk = document.getElementById("confirmConfirmar");
+        const btnCancelar = document.getElementById("confirmCancelar");
+        const textoOriginal = btnOk.textContent;
+
+        texto.innerHTML = mensagem;
+        btnOk.textContent = "Entendi";
+        btnCancelar.hidden = true;
+        overlay.classList.add("ativo", "erro");
+        btnOk.focus();
+
+        btnOk.addEventListener("click", () => {
+            overlay.classList.remove("ativo", "erro");
+            btnOk.textContent = textoOriginal;
+            btnCancelar.hidden = false;
+            resolve();
+        }, { once: true });
+    });
+}
+
+function validarDataLocal() {
+    const inputData = document.getElementById("SemanaDesignacao");
+    const temData = Boolean(inputData.value);
+    const temLocal = dadosFormulario.locais.length > 0;
+
+    if (temData && temLocal) return true;
+
+    let mensagem = "Selecione ao menos um <strong>LOCAL</strong> das designações.";
+    if (!temData && !temLocal) mensagem = "Informe a <strong>DATA</strong> e selecione ao menos um <strong>LOCAL</strong> das designações.";
+    else if (!temData) mensagem = "Informe a <strong>DATA</strong> das designações.";
+
+    mostrarErro(mensagem).then(() => {
+        document.querySelector(".semana-header")
+            .scrollIntoView({ behavior: "smooth", block: "center" });
+
+        const campo = temData ? document.getElementById("principal") : inputData;
+        campo.focus({ preventScroll: true });
+    });
+
+    return false;
 }
 
 function registrarListeners(bloco) {
@@ -161,6 +209,57 @@ function inicializarPrimeiroBloco() {
 
     registrarListeners(bloco);
 }
+
+
+// ============================================================
+// CAPITALIZAÇÃO AUTOMÁTICA
+// ============================================================
+const preposicoes = [
+    'de', 'da', 'do', 'das', 'dos',
+    'e', 'em', 'na', 'no', 'nas', 'nos',
+    'a', 'ao', 'aos', 'com', 'por'
+];
+
+function formatarNome(input) {
+    const { selectionStart, selectionEnd } = input;
+
+    // Troca só as palavras e mantém os espaços, para não atrapalhar a digitação
+    input.value = input.value
+        .toLowerCase()
+        .replace(/\S+/g, (palavra, posicao, texto) => {
+            const primeira = texto.slice(0, posicao).trim() === '';
+
+            if (!primeira && preposicoes.includes(palavra)) {
+                return palavra;
+            }
+
+            return palavra.charAt(0).toUpperCase() + palavra.slice(1);
+        });
+
+    // Devolve o cursor ao lugar (importante ao editar no meio do nome)
+    if (document.activeElement === input) {
+        input.setSelectionRange(selectionStart, selectionEnd);
+    }
+}
+
+const camposDeNome = '.campo-nome, .campo-ajudante';
+
+// Escuta no document para alcançar todos os cards, inclusive os criados depois.
+// O "true" faz a formatação rodar antes do sincronizarDesignacoes
+document.addEventListener('input', (e) => {
+    if (e.target.matches(camposDeNome)) {
+        formatarNome(e.target);
+    }
+}, true);
+
+// Ao sair do campo, remove os espaços sobrando
+document.addEventListener('focusout', (e) => {
+    if (e.target.matches(camposDeNome)) {
+        e.target.value = e.target.value.trim().replace(/\s+/g, ' ');
+        formatarNome(e.target);
+    }
+});
+
 
 // ============================================================
 // BLOCOS SALVOS
@@ -448,9 +547,8 @@ async function compartilharDesignacao(blocoCard) {
     console.log("locais:", dadosFormulario.locais);
 
     const nome = blocoCard.querySelector(".campo-nome")?.value?.trim();
-    if (!dadosFormulario.semana) { alert("Informe a data das designações."); return; }
-    if (dadosFormulario.locais.length === 0) { alert("Selecione ao menos um local."); return; }
-    if (!nome) { alert("Preencha o nome desta designação antes de compartilhar."); return; }
+    if (!validarDataLocal()) return;
+    if (!nome) { mostrarErro("Preencha o <strong>NOME</strong> desta designação antes de compartilhar."); return; }
 
     const [ano, mes, dia] = dadosFormulario.semana.split("-");
     const dataFormatada = `${dia}/${mes}/${ano}`;
@@ -687,9 +785,8 @@ document.addEventListener("DOMContentLoaded", () => {
         atualizarLocais();
         sincronizarDesignacoes();
 
-        if (!dadosFormulario.semana) { alert("Informe a data das designações."); return; }
-        if (dadosFormulario.locais.length === 0) { alert("Selecione ao menos um local."); return; }
-        if (dadosFormulario.designacoes.some(d => !d.nome)) { alert("Preencha o nome em todas as designações."); return; }
+        if (!validarDataLocal()) return;
+        if (dadosFormulario.designacoes.some(d => !d.nome)) { mostrarErro("Preencha o <strong>NOME</strong> em todas as designações."); return; }
 
         const registro = {
             id: editandoId ?? Date.now(),
