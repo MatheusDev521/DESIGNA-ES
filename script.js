@@ -184,6 +184,20 @@ function validarDataLocal() {
     return false;
 }
 
+function validarParte(selects, mensagem) {
+    // "Selecione..." tem value="", ou seja, nada foi escolhido
+    const vazio = [...selects].find(select => !select.value);
+
+    if (!vazio) return true;
+
+    mostrarErro(mensagem).then(() => {
+        vazio.scrollIntoView({ behavior: "smooth", block: "center" });
+        vazio.focus({ preventScroll: true });
+    });
+
+    return false;
+}
+
 function registrarListeners(bloco) {
     bloco.querySelectorAll("input, select").forEach(el => {
         el.addEventListener("input", sincronizarDesignacoes);
@@ -550,6 +564,11 @@ async function compartilharDesignacao(blocoCard) {
     if (!validarDataLocal()) return;
     if (!nome) { mostrarErro("Preencha o <strong>NOME</strong> desta designação antes de compartilhar."); return; }
 
+    if (!validarParte(
+        blocoCard.querySelectorAll(".campo-parte"),
+        "É obrigatório selecionar o <strong>TIPO DA PARTE</strong> desta designação antes de compartilhar."
+    )) return;
+
     const [ano, mes, dia] = dadosFormulario.semana.split("-");
     const dataFormatada = `${dia}/${mes}/${ano}`;
 
@@ -786,7 +805,11 @@ document.addEventListener("DOMContentLoaded", () => {
         sincronizarDesignacoes();
 
         if (!validarDataLocal()) return;
-        if (dadosFormulario.designacoes.some(d => !d.nome)) { mostrarErro("Preencha o <strong>NOME</strong> em todas as designações."); return; }
+        if (dadosFormulario.designacoes.some(d => !d.nome)) { mostrarErro("Preencha o nome em todas as designações."); return; }
+        if (!validarParte(
+            document.querySelectorAll(".campo-parte"),
+            "É obrigatório selecionar o <strong>TIPO DA PARTE</strong> em todas as designações."
+        )) return;
 
         const registro = {
             id: editandoId ?? Date.now(),
